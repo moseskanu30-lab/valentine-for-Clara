@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Clara 💖 Be My Valentine</title>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: linear-gradient(135deg, #ff758c, #ff7eb3);
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      background: white;
+      padding: 40px;
+      border-radius: 25px;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+      z-index: 2;
+    }
+
+    h1 {
+      color: #ff4d6d;
+      font-size: 2.7em;
+    }
+
+    p {
+      font-size: 1.3em;
+      color: #333;
+    }
+
+    .buttons {
+      margin-top: 30px;
+      position: relative;
+      height: 160px;
+      width: 300px;
+    }
+
+    button {
+      padding: 15px 35px;
+      font-size: 1.1em;
+      border: none;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    #yesBtn {
+      background: #ff4d6d;
+      color: white;
+      box-shadow: 0 10px 20px rgba(255,77,109,0.4);
+    }
+
+    #yesBtn:hover {
+      transform: scale(1.15);
+    }
+
+    #noBtn {
+      background: #bbb;
+      color: #222;
+      position: absolute;
+      top: 80px;
+      left: 0;
+    }
+
+    /* ❤️ HEARTS */
+    .heart {
+      position: fixed;
+      bottom: -20px;
+      font-size: 24px;
+      animation: floatUp 6s linear infinite;
+      opacity: 0.8;
+    }
+
+    @keyframes floatUp {
+      to {
+        transform: translateY(-110vh) scale(1.5);
+        opacity: 0;
+      }
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* YES SCREEN */
+    #yesScreen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #ff758c, #ff7eb3);
+      color: white;
+      font-family: Arial;
+      text-align: center;
+      justify-content: center;
+      align-items: center;
+      z-index: 5;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- 🎵 MUSIC -->
+  <audio id="music" loop>
+    <source src="wgft.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- 😘 KISS SOUND -->
+  <audio id="kiss">
+    <source src="kiss.mp3" type="audio/mpeg">
+  </audio>
+
+  <canvas id="confetti"></canvas>
+
+  <div class="container">
+    <h1>Clara 💕</h1>
+    <p>Will you be my Valentine? 🌹</p>
+
+    <div class="buttons">
+      <button id="yesBtn">YES 💖</button>
+      <button id="noBtn">NO 🙄</button>
+    </div>
+  </div>
+
+  <div id="yesScreen">
+    <div>
+      <h1>YAYYY 💖💖💖</h1>
+      <h2>I knew you’d say yes 😏</h2>
+      <p>You just made me the happiest person alive 🥰</p>
+      <h3>— Moses 💖</h3>
+    </div>
+  </div>
+
+  <script>
+    const music = document.getElementById("music");
+    const kiss = document.getElementById("kiss");
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+
+    /* 🎵 START MUSIC ON FIRST TAP */
+    document.addEventListener("click", () => {
+      music.play();
+    }, { once: true });
+
+    /* 🚫 NO BUTTON MOVES SIDE TO SIDE */
+    let pos = 0;
+    let dir = 1;
+
+    setInterval(() => {
+      pos += dir * 4;
+      if (pos > 200 || pos < 0) dir *= -1;
+      noBtn.style.left = pos + "px";
+    }, 30);
+
+    /* ALSO DODGES MOUSE */
+    noBtn.addEventListener("mouseover", () => {
+      pos = Math.random() * 200;
+    });
+
+    /* ❤️ FLOATING HEARTS */
+    setInterval(() => {
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      heart.innerHTML = "❤️";
+      heart.style.left = Math.random() * 100 + "vw";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 6000);
+    }, 300);
+
+    /* 🎉 CONFETTI */
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+
+    function confettiBurst() {
+      for (let i = 0; i < 200; i++) {
+        ctx.fillStyle = `hsl(${Math.random()*360},100%,70%)`;
+        ctx.beginPath();
+        ctx.arc(
+          Math.random() * canvas.width,
+          Math.random() * canvas.height,
+          5,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+      }
+    }
+
+    /* 💖 YES CLICK */
+    yesBtn.addEventListener("click", () => {
+      kiss.play();
+      confettiBurst();
+
+      document.querySelector(".container").style.display = "none";
+      document.getElementById("yesScreen").style.display = "flex";
+
+      // keep music playing
+      music.play();
+    });
+
+    // Keep canvas responsive
+    window.addEventListener("resize", () => {
+      canvas.width = innerWidth;
+      canvas.height = innerHeight;
+    });
+  </script>
+
+</body>
+</html>
